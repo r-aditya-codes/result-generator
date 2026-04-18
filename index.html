@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<!--
+  PVR RESULT GENERATOR — index.html
+
+  Structure (read top to bottom):
+  1. <head> — page title, fonts from Google, and all CSS in a <style> block.
+  2. <body> — what the user sees: header, one big <form>, footer note.
+  3. At the bottom, <script> tags load external libraries then app.js.
+     Order matters: jsPDF first, then the autotable plugin, then our code.
+
+  IDs used by app.js: result-form, marks-body, extra-body, status, studentName,
+  guardianName, rollNo, examDate, remarks, add-subject, add-extra, btn-reset.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PVR Online Education — Result Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    /* --- Design tokens: change one value here, many rules update via var(--name) --- */
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --warn: #b45309;
+      --radius: 12px;
+      --shadow: 0 18px 50px -24px rgba(15, 23, 42, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(13, 148, 136, 0.12), transparent),
+        radial-gradient(800px 400px at 100% 0%, rgba(15, 118, 110, 0.08), transparent),
+        var(--surface);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header.brand {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header.brand h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 0.25rem;
+    }
+    header.brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      padding: 1.5rem 1.5rem 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.1rem;
+      margin: 0 0 1rem;
+      color: var(--accent-dark);
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    /* Two columns on wider screens; one column on phones */
+    @media (min-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus, textarea:focus {
+      outline: 2px solid rgba(13, 148, 136, 0.35);
+      border-color: var(--accent);
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover { background: #f1f5f9; }
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.5rem 0.4rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    td input { margin: 0; }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+    .actions-bar .left { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    #status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    /* app.js sets className to "error" or "ok" on #status for feedback text */
+    #status.error { color: #b91c1c; }
+    #status.ok { color: var(--accent-dark); }
+    footer.note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Static branding (PDF header text is set separately in app.js) -->
+    <header class="brand">
+      <h1>PVR Online Education</h1>
+      <p>Rasulpur — Academic result sheet (PDF)</p>
+    </header>
+
+    <!-- novalidate: we validate in JavaScript so we can show messages in #status -->
+    <form id="result-form" class="card" novalidate>
+      <h2>Student & session</h2>
+      <div class="grid grid-2">
+        <div>
+          <label for="studentName">Student name</label>
+          <input id="studentName" name="studentName" type="text" required placeholder="Full name" />
+        </div>
+        <div>
+          <label for="guardianName">Guardian name</label>
+          <input id="guardianName" name="guardianName" type="text" required placeholder="Parent / guardian" />
+        </div>
+        <div>
+          <label for="rollNo">Roll / ID (optional)</label>
+          <input id="rollNo" name="rollNo" type="text" placeholder="e.g. PVR-2026-014" />
+        </div>
+        <div>
+          <label for="examDate">Date</label>
+          <input id="examDate" name="examDate" type="date" />
+        </div>
+      </div>
+
+      <h2 style="margin-top: 1.5rem;">Subjects & marks</h2>
+      <p class="hint">Add one row per subject. Default max marks per row is 100 — change if needed.</p>
+      <table id="marks-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th style="width: 110px;">Marks scored</th>
+            <th style="width: 110px;">Max marks</th>
+            <th style="width: 52px;"></th>
+          </tr>
+        </thead>
+        <!-- Rows are inserted here by app.js (addMarksRow) -->
+        <tbody id="marks-body"></tbody>
+      </table>
+      <div class="row-actions">
+        <button type="button" class="btn-ghost" id="add-subject">+ Add subject</button>
+      </div>
+
+      <h2 style="margin-top: 1.5rem;">Extra fields (any label, any value)</h2>
+      <p class="hint">Use for class, batch, attendance, remarks code, etc.</p>
+      <table id="extra-table">
+        <thead>
+          <tr>
+            <th>Field name</th>
+            <th>Value</th>
+            <th style="width: 52px;"></th>
+          </tr>
+        </thead>
+        <!-- Rows inserted by app.js (addExtraRow) -->
+        <tbody id="extra-body"></tbody>
+      </table>
+      <div class="row-actions">
+        <button type="button" class="btn-ghost" id="add-extra">+ Add field</button>
+      </div>
+
+      <h2 style="margin-top: 1.5rem;">Notes on PDF (optional)</h2>
+      <label for="remarks">Remarks / declaration text</label>
+      <textarea id="remarks" name="remarks" placeholder="e.g. This is a provisional result. Congratulations on your progress."></textarea>
+
+      <div class="actions-bar">
+        <div class="left">
+          <button type="submit" class="btn-primary" id="btn-pdf">Download result PDF</button>
+          <button type="button" class="btn-ghost" id="btn-reset">Clear form</button>
+        </div>
+        <span id="status"></span>
+      </div>
+    </form>
+
+    <footer class="note">
+      PDFs include a light watermark with the coaching name. Works in a modern browser; internet needed once to load PDF libraries from CDN.
+    </footer>
+  </div>
+
+  <!--
+    jsPDF: creates PDF documents in the browser.
+    jspdf-autotable: adds doc.autoTable(...) used in app.js.
+    Both register globals on `window`; app.js runs last and uses them.
+  -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
